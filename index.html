@@ -15,58 +15,92 @@
 
     <!-- Video Sektion -->
     <div class="player-box">
-        <h3>🎬 Video Player (MP4)</h3>
-        <!-- Ein Datei-Auswahlfeld für Videos -->
-        <input type="file" id="videoFilePicker" accept="video/mp4" multiple>
+        <h3>🎬 Video Player (MP4, WebM, MKV, MOV)</h3>
+        <!-- Datei-Auswahlfeld für Videos -->
+        <div class="button-row">
+            <input type="file" id="videoFilePicker" accept="video/mp4,video/webm,video/x-matroska,video/quicktime,.mp4,.webm,.mkv,.mov" multiple>
+        </div>
         
         <!-- Video Playlist UI -->
         <ul id="videoPlaylistUI"></ul>
 
         <video id="myVideo" controls></video>
+
+        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
+        <div class="now-playing-ticker" aria-live="polite">
+            <span id="videoTickerText" class="now-playing-text">🎬 BEREIT // KEIN VIDEO GELADEN // 00:00</span>
+        </div>
         
         <!-- Vor-/Zurückspulen & Skip Buttons für Video -->
-        <div style="margin: 10px 0;">
-            <button onclick="skipVideo(-1)">⏮️ Skip Zurück</button>
-            <button onclick="seekVideo(-10)">⏪ -10s</button>
-            <button onclick="seekVideo(10)">⏩ +10s</button>
-            <button onclick="skipVideo(1)">⏭️ Skip Vor</button>
+        <div class="button-row">
+            <button onclick="skipVideo(-1)" title="Skip Zurück">⏮️</button>
+            <button onclick="seekVideo(-10)" title="-10s">⏪</button>
+            <button onclick="seekVideo(10)" title="+10s">⏩</button>
+            <button onclick="skipVideo(1)" title="Skip Vor">⏭️</button>
         </div>
 
-        <button id="toggleVideoAutoplayBtn" onclick="toggleVideoAutoplay()">🔄 Video Autoplay: AN</button>
-        <button onclick="castVideo()">📺 Auf TV spiegeln (Cast/AirPlay)</button>
+        <div class="button-row">
+            <button id="toggleVideoAutoplayBtn" onclick="toggleVideoAutoplay()">🔄 Video Autoplay: AN</button>
+            <button onclick="castVideo()">📺 Auf TV spiegeln (Cast/AirPlay)</button>
+        </div>
     </div>
 
-    <!-- HLS Stream & Playlist Sektion -->
+    <!-- Stream & Senderliste Sektion (.m3u8, .m3u, MP4, WebM, HEVC-Prüfung) -->
     <div class="player-box">
-        <h3>📡 HLS Stream & Playlist (.m3u8)</h3>
-        <h4>==>>Bei Neu Laden eines Streams Browser mit "F5 oder Strg + F5" aktuakiesieren (Reset) und neuen Link einfügen!!!<<==</h4>
-        <input type="text" id="hlsUrlInput" placeholder="https://.../stream.m3u8" style="width: 70%; padding: 8px; margin-bottom: 10px; font-family: monospace;">
-        <button id="playHlsUrlBtn">Stream abspielen</button>
-        <br>
-        <label for="hlsFilePicker" style="cursor: pointer; background: #00ffcc; color: #171212; padding: 8px 12px; border-radius: 24px; font-weight: bold; display: inline-block; margin-top: 5px;">M3U8-Datei laden</label>
-        <input type="file" id="hlsFilePicker" accept=".m3u8,.txt" style="display:none;">
-        <span id="hlsFileName" style="margin-left: 10px; font-family: monospace; color: #fff;"></span>
-        <br><br>
+        <h3>📡 Stream & Senderliste (.m3u8, .m3u, MP4/WebM & HEVC-Check)</h3>
+        <h4>==>>Neue Links oder Senderlisten werden direkt geladen – kein F5-Reset mehr nötig<<==</h4>
+        <div class="button-row">
+            <input type="text" id="hlsUrlInput" placeholder="https://.../stream.m3u8 oder .mp4 / .webm" style="flex: 1; min-width: 240px; padding: 8px; font-family: monospace; background: rgba(18,18,18,0.85); color: #00ffcc; border: 1px solid rgba(0,255,204,0.5); border-radius: 8px;">
+            <button id="playHlsUrlBtn">Stream abspielen</button>
+        </div>
+
+        <div class="button-row">
+            <label for="hlsFilePicker" class="file-upload-label">Senderliste / M3U8 laden</label>
+            <input type="file" id="hlsFilePicker" accept=".m3u8,.m3u,.txt" style="display:none;">
+            <button type="button" id="parseTextListBtn">Liste aus Textfeld laden</button>
+            <span id="hlsFileName" style="font-family: monospace; color: #fff;"></span>
+        </div>
+
+        <textarea id="streamListTextarea" class="stream-textarea" placeholder="#EXTINF:-1,Sendername&#10;https://beispiel.de/live/stream.m3u8&#10;https://beispiel.de/video/hevc-test.mp4"></textarea>
+
+        <div id="streamStatusMsg" class="stream-status">Bereit für Streams und Senderlisten.</div>
+
+        <ul id="channelListUI"></ul>
+
         <video id="hlsVideo" controls style="width: 100%; margin-top: 10px;"></video>
+
+        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
+        <div class="now-playing-ticker" aria-live="polite">
+            <span id="streamTickerText" class="now-playing-text">📡 BEREIT // KEIN STREAM AKTIV // 00:00</span>
+        </div>
     </div>
 
     <!-- MP3 Sektion mit Equalizer -->
     <div class="player-box">
         <h3>🎵 MP3 Player & Equalizer</h3>
-        <input type="file" id="audioFilePicker" accept="audio/mp3" multiple>
+        <div class="button-row">
+            <input type="file" id="audioFilePicker" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a" multiple>
+        </div>
         
         <!-- GENAU EIN EINZIGER AUDIO-PLAYER -->
         <audio id="myAudio" controls preload="auto"></audio>
+
+        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
+        <div class="now-playing-ticker" aria-live="polite">
+            <span id="audioTickerText" class="now-playing-text">🎵 BEREIT // KEIN TRACK GELADEN // 00:00</span>
+        </div>
         
         <!-- Vor-/Zurückspulen & Skip Buttons für Audio -->
-        <div style="margin: 10px 0;">
-            <button onclick="skipAudio(-1)">⏮️ Skip Zurück</button>
-            <button onclick="seekAudio(-10)">⏪ -10s</button>
-            <button onclick="seekAudio(10)">⏩ +10s</button>
-            <button onclick="skipAudio(1)">⏭️ Skip Vor</button>
+        <div class="button-row">
+            <button onclick="skipAudio(-1)" title="Skip Zurück">⏮️</button>
+            <button onclick="seekAudio(-10)" title="-10s">⏪</button>
+            <button onclick="seekAudio(10)" title="+10s">⏩</button>
+            <button onclick="skipAudio(1)" title="Skip Vor">⏭️</button>
         </div>
 
-        <button id="toggleAudioAutoplayBtn" onclick="toggleAudioAutoplay()">🔄 Audio Autoplay: AN</button>
+        <div class="button-row">
+            <button id="toggleAudioAutoplayBtn" onclick="toggleAudioAutoplay()">🔄 Audio Autoplay: AN</button>
+        </div>
 
         <ul id="audioPlayListUI"></ul>
 
@@ -80,13 +114,15 @@
     <!-- Playlist Speicher Sektion -->
     <div class="player-box">
         <h3>💾 Playlist Manager (Local Storage)</h3>
-        <input type="text" id="trackinput" placeholder="Hier Name der Playlist eintragen...">
-        <button onclick="savePlaylist()">Zur Playlist hinzufügen</button>
+        <div class="button-row">
+            <input type="text" id="trackinput" placeholder="Hier Name der Playlist eintragen..." style="flex: 1; min-width: 220px; padding: 8px; font-family: monospace; background: rgba(18,18,18,0.85); color: #00ffcc; border: 1px solid rgba(0,255,204,0.5); border-radius: 8px;">
+            <button onclick="savePlaylist()">Zur Playlist hinzufügen</button>
+        </div>
         <ul id="playlistContainer"></ul>
     </div>
 
     <!-- Impressum Button Sektion -->
-    <div class="player-box" style="text-align: center;">
+    <div class="player-box button-row">
         <button onclick="openImpressumModal()">📜 Zum Impressum & Danksagung</button>
     </div>
 
