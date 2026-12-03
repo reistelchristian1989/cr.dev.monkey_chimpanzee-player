@@ -25,6 +25,11 @@
         <ul id="videoPlaylistUI"></ul>
 
         <video id="myVideo" controls></video>
+
+        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
+        <div class="now-playing-ticker" aria-live="polite">
+            <span id="videoTickerText" class="now-playing-text">🎬 BEREIT // KEIN VIDEO GELADEN // 00:00</span>
+        </div>
         
         <!-- Vor-/Zurückspulen & Skip Buttons für Video -->
         <div class="button-row">
@@ -63,6 +68,11 @@
         <ul id="channelListUI"></ul>
 
         <video id="hlsVideo" controls style="width: 100%; margin-top: 10px;"></video>
+
+        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
+        <div class="now-playing-ticker" aria-live="polite">
+            <span id="streamTickerText" class="now-playing-text">📡 BEREIT // KEIN STREAM AKTIV // 00:00</span>
+        </div>
     </div>
 
     <!-- MP3 Sektion mit Equalizer -->
@@ -74,6 +84,11 @@
         
         <!-- GENAU EIN EINZIGER AUDIO-PLAYER -->
         <audio id="myAudio" controls preload="auto"></audio>
+
+        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
+        <div class="now-playing-ticker" aria-live="polite">
+            <span id="audioTickerText" class="now-playing-text">🎵 BEREIT // KEIN TRACK GELADEN // 00:00</span>
+        </div>
         
         <!-- Vor-/Zurückspulen & Skip Buttons für Audio -->
         <div class="button-row">
