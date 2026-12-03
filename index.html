@@ -1,153 +1,334 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>cr.dev.monkey's Chimpanzee-Player</title>
-    <!-- Verknüpfung zu separater CSS-Design-Datei -->
-    <link rel="stylesheet" href="style.css">
-    <!-- HLS.js Bibliothek für m3u8 Streaming -->
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cr.dev.monkey MP3 & MP4 Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f5f5f5;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-box {
+      background: #1e1e1e;
+      border-left: 4px solid #22c55e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .status-box.empty {
+      border-left-color: #6b7280;
+      color: #9ca3af;
+    }
+
+    video,
+    audio {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button,
+    label.file-btn {
+      background: #22c55e;
+      color: #0b0b0b;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #374151;
+      color: #f9fafb;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    ul.playlist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    ul.playlist li {
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    ul.playlist li.active {
+      background: rgba(34, 197, 94, 0.25);
+      border: 1px solid #22c55e;
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      padding: 12px;
+    }
+  </style>
 </head>
 <body>
-    <h1>cr.dev.monkey's Chimpanzee-Player</h1>
-    <p>Designed & developed with ParrotOS & VS Codium by cr.dev.monkey...</p>
+  <header>
+    <h1>cr.dev.monkey MP3 & MP4 Player</h1>
+  </header>
 
-    <!-- Video Sektion -->
-    <div class="player-box">
-        <h3>🎬 Video Player (MP4, WebM, MKV, MOV)</h3>
-        <!-- Datei-Auswahlfeld für Videos -->
-        <div class="button-row">
-            <input type="file" id="videoFilePicker" accept="video/mp4,video/webm,video/x-matroska,video/quicktime,.mp4,.webm,.mkv,.mov" multiple>
-        </div>
-        
-        <!-- Video Playlist UI -->
-        <ul id="videoPlaylistUI"></ul>
+  <main class="grid">
+    <!-- MP3 PLAYER -->
+    <section class="card" id="mp3-section">
+      <h2>MP3 Audio Player</h2>
 
-        <video id="myVideo" controls></video>
+      <div id="mp3-status" class="status-box empty">Nichts geladen</div>
 
-        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
-        <div class="now-playing-ticker" aria-live="polite">
-            <span id="videoTickerText" class="now-playing-text">🎬 BEREIT // KEIN VIDEO GELADEN // 00:00</span>
-        </div>
-        
-        <!-- Vor-/Zurückspulen & Skip Buttons für Video -->
-        <div class="button-row">
-            <button onclick="skipVideo(-1)" title="Skip Zurück">⏮️</button>
-            <button onclick="seekVideo(-10)" title="-10s">⏪</button>
-            <button onclick="seekVideo(10)" title="+10s">⏩</button>
-            <button onclick="skipVideo(1)" title="Skip Vor">⏭️</button>
-        </div>
+      <audio id="audio-player" controls preload="metadata"></audio>
 
-        <div class="button-row">
-            <button id="toggleVideoAutoplayBtn" onclick="toggleVideoAutoplay()">🔄 Video Autoplay: AN</button>
-            <button onclick="castVideo()">📺 Auf TV spiegeln (Cast/AirPlay)</button>
-        </div>
-    </div>
+      <div class="controls">
+        <label class="file-btn" for="mp3-input">MP3 laden</label>
+        <input id="mp3-input" type="file" accept="audio/*,.mp3" multiple />
+        <button type="button" class="secondary" id="mp3-prev">Zurück</button>
+        <button type="button" class="secondary" id="mp3-next">Weiter</button>
+      </div>
 
-    <!-- Stream & Senderliste Sektion (.m3u8, .m3u, MP4, WebM, HEVC-Prüfung) -->
-    <div class="player-box">
-        <h3>📡 Stream & Senderliste (.m3u8, .m3u, MP4/WebM & HEVC-Check)</h3>
-        <h4>==>>Neue Links oder Senderlisten werden direkt geladen – kein F5-Reset mehr nötig<<==</h4>
-        <div class="button-row">
-            <input type="text" id="hlsUrlInput" placeholder="https://.../stream.m3u8 oder .mp4 / .webm" style="flex: 1; min-width: 240px; padding: 8px; font-family: monospace; background: rgba(18,18,18,0.85); color: #00ffcc; border: 1px solid rgba(0,255,204,0.5); border-radius: 8px;">
-            <button id="playHlsUrlBtn">Stream abspielen</button>
-        </div>
+      <ul class="playlist" id="mp3-playlist"></ul>
+    </section>
 
-        <div class="button-row">
-            <label for="hlsFilePicker" class="file-upload-label">Senderliste / M3U8 laden</label>
-            <input type="file" id="hlsFilePicker" accept=".m3u8,.m3u,.txt" style="display:none;">
-            <button type="button" id="parseTextListBtn">Liste aus Textfeld laden</button>
-            <span id="hlsFileName" style="font-family: monospace; color: #fff;"></span>
-        </div>
+    <!-- MP4 PLAYER -->
+    <section class="card" id="mp4-section">
+      <h2>MP4 Video Player</h2>
 
-        <textarea id="streamListTextarea" class="stream-textarea" placeholder="#EXTINF:-1,Sendername&#10;https://beispiel.de/live/stream.m3u8&#10;https://beispiel.de/video/hevc-test.mp4"></textarea>
+      <div id="mp4-status" class="status-box empty">Nichts geladen</div>
 
-        <div id="streamStatusMsg" class="stream-status">Bereit für Streams und Senderlisten.</div>
+      <video id="video-player" controls playsinline preload="metadata"></video>
 
-        <ul id="channelListUI"></ul>
+      <div class="controls">
+        <label class="file-btn" for="mp4-input">MP4 laden</label>
+        <input id="mp4-input" type="file" accept="video/*,.mp4" multiple />
+        <button type="button" class="secondary" id="mp4-prev">Zurück</button>
+        <button type="button" class="secondary" id="mp4-next">Weiter</button>
+      </div>
 
-        <video id="hlsVideo" controls style="width: 100%; margin-top: 10px;"></video>
+      <ul class="playlist" id="mp4-playlist"></ul>
+    </section>
+  </main>
 
-        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
-        <div class="now-playing-ticker" aria-live="polite">
-            <span id="streamTickerText" class="now-playing-text">📡 BEREIT // KEIN STREAM AKTIV // 00:00</span>
-        </div>
-    </div>
+  <footer>
+    cr.dev.monkey MP3 & MP4 Player
+  </footer>
 
-    <!-- MP3 Sektion mit Equalizer -->
-    <div class="player-box">
-        <h3>🎵 MP3 Player & Equalizer</h3>
-        <div class="button-row">
-            <input type="file" id="audioFilePicker" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a" multiple>
-        </div>
-        
-        <!-- GENAU EIN EINZIGER AUDIO-PLAYER -->
-        <audio id="myAudio" controls preload="auto"></audio>
+  <script>
+    function createMediaController({
+      mediaElement,
+      fileInput,
+      statusElement,
+      playlistElement,
+      prevButton,
+      nextButton,
+      emptyText
+    }) {
+      let tracks = [];
+      let currentIndex = -1;
 
-        <!-- Leuchtende Info-Anzeige (rechts nach links) -->
-        <div class="now-playing-ticker" aria-live="polite">
-            <span id="audioTickerText" class="now-playing-text">🎵 BEREIT // KEIN TRACK GELADEN // 00:00</span>
-        </div>
-        
-        <!-- Vor-/Zurückspulen & Skip Buttons für Audio -->
-        <div class="button-row">
-            <button onclick="skipAudio(-1)" title="Skip Zurück">⏮️</button>
-            <button onclick="seekAudio(-10)" title="-10s">⏪</button>
-            <button onclick="seekAudio(10)" title="+10s">⏩</button>
-            <button onclick="skipAudio(1)" title="Skip Vor">⏭️</button>
-        </div>
+      function cleanTitle(fileName) {
+        return fileName.replace(/\.[^/.]+$/, "");
+      }
 
-        <div class="button-row">
-            <button id="toggleAudioAutoplayBtn" onclick="toggleAudioAutoplay()">🔄 Audio Autoplay: AN</button>
-        </div>
+      function updateStatus(text, isLoaded = true) {
+        statusElement.textContent = text;
+        statusElement.classList.toggle("empty", !isLoaded);
+      }
 
-        <ul id="audioPlayListUI"></ul>
+      function renderPlaylist() {
+        playlistElement.innerHTML = "";
+        tracks.forEach((track, index) => {
+          const li = document.createElement("li");
+          li.textContent = `${index + 1}. ${track.title}`;
+          if (index === currentIndex) {
+            li.classList.add("active");
+          }
+          li.addEventListener("click", () => {
+            loadAndPlay(index);
+          });
+          playlistElement.appendChild(li);
+        });
+      }
 
-        <div class="equalizer-box">
-            <label>Bass (Low): <input type="range" id="bassRange" min="-20" max="20" value="0" step="1"></label><br>
-            <label>Mitten (Mid): <input type="range" id="midRange" min="-20" max="20" value="0" step="1"></label><br>
-            <label>Höhen (High): <input type="range" id="highRange" min="-20" max="20" value="0" step="1"></label>
-        </div>
-    </div>
+      function loadAndPlay(index) {
+        if (index < 0 || index >= tracks.length) return;
 
-    <!-- Playlist Speicher Sektion -->
-    <div class="player-box">
-        <h3>💾 Playlist Manager (Local Storage)</h3>
-        <div class="button-row">
-            <input type="text" id="trackinput" placeholder="Hier Name der Playlist eintragen..." style="flex: 1; min-width: 220px; padding: 8px; font-family: monospace; background: rgba(18,18,18,0.85); color: #00ffcc; border: 1px solid rgba(0,255,204,0.5); border-radius: 8px;">
-            <button onclick="savePlaylist()">Zur Playlist hinzufügen</button>
-        </div>
-        <ul id="playlistContainer"></ul>
-    </div>
+        currentIndex = index;
+        const currentTrack = tracks[currentIndex];
 
-    <!-- Impressum Button Sektion -->
-    <div class="player-box button-row">
-        <button onclick="openImpressumModal()">📜 Zum Impressum & Danksagung</button>
-    </div>
+        updateStatus(`Lädt: ${currentTrack.title}`, true);
+        renderPlaylist();
 
-    <!-- Sauber überlagertes Impressum Modal -->
-    <div id="impressumModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; overflow-y:auto; padding:20px; box-sizing:border-box;">
-        <div class="player-box" style="max-width:800px; margin: 30px auto; position:relative;">
-            <button onclick="closeImpressumModal()" style="position:absolute; top:15px; right:15px;">❌ Schließen</button>
+        mediaElement.src = currentTrack.url;
+        mediaElement.load();
 
-            <h2>📜 Impressum & Danksagung</h2>
+        const playPromise = mediaElement.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              updateStatus(`Läuft: ${currentTrack.title}`, true);
+            })
+            .catch(() => {
+              updateStatus(`Geladen (Play drücken): ${currentTrack.title}`, true);
+            });
+        }
+      }
 
-            <p><strong>Projekt-Name:</strong> cr.dev.monkey's Chimpanzee-Player</p>
-            <p><strong>Entwickelt von:</strong> cr.dev.monkey unter Verwendung von Parrot OS (Betriebssystem-Offensiv security) & VS Codium (Visual studio Code Nativer fester bestandteil in Parrot OS)</p>
+      // Synchronisiert die Anzeige auch dann, wenn das Video/Audio direkt gestartet wurde
+      mediaElement.addEventListener("loadedmetadata", () => {
+        if (currentIndex >= 0 && tracks[currentIndex]) {
+          updateStatus(`Geladen: ${tracks[currentIndex].title}`, true);
+        } else if (mediaElement.currentSrc) {
+          const fallbackName = decodeURIComponent(
+            mediaElement.currentSrc.split("/").pop() || "Medium"
+          );
+          updateStatus(`Geladen: ${cleanTitle(fallbackName)}`, true);
+        }
+      });
 
-            <hr>
-            <h3>🙏 Danksagung & Helfer</h3>
-            <p>Ein 1000'faches Dankeschön geht an alle die dieses Projekt möglich gemacht und mich bei der Entwicklung unterstützt haben:</p>
+      mediaElement.addEventListener("playing", () => {
+        if (currentIndex >= 0 && tracks[currentIndex]) {
+          updateStatus(`Läuft: ${tracks[currentIndex].title}`, true);
+        } else if (mediaElement.currentSrc) {
+          const fallbackName = decodeURIComponent(
+            mediaElement.currentSrc.split("/").pop() || "Medium"
+          );
+          updateStatus(`Läuft: ${cleanTitle(fallbackName)}`, true);
+        }
+      });
 
-            <ul>
-                <li><strong>An mich selbst "REISTEL CHRISTIAN" (cr.dev.monkey)</strong> Für die experimentell selbst geschossenen und erstellten iPhone-Kamerabilder (assets/backgrounds), allen Sprayer'n aus Hamburg St.Pauli-Hamburg Sternschanze-Hamburg-Altona sowie aus dem ImmeZentrum in Hannover dank euch habe ich unendlich viele Pic's für meine Projekte und Arbeiten schießen können...</li>
-                <li><strong>Gemini:</strong> Mein Persönlich bester digitaler Lerncomputer und KI-Kollaborateur den ich je hatte! Danke für das Heraussuchen von Code-Snippets und für alles, was ich durch dich lernen konnte.</li>
-                <li><strong>Verwendete Technologien:</strong> HTML5, CSS3, JavaScript (Web Audio API, LocalStorage, File API, HLS.js), Capacitor, GitHub und GitLab sowie Linux Parrot OS & Kali Linux.</li>
-            </ul>
-        </div>
-    </div>
+      mediaElement.addEventListener("pause", () => {
+        if (!mediaElement.ended && currentIndex >= 0 && tracks[currentIndex]) {
+          updateStatus(`Pausiert: ${tracks[currentIndex].title}`, true);
+        }
+      });
 
-    <script src="app.js"></script>
+      mediaElement.addEventListener("ended", () => {
+        if (currentIndex + 1 < tracks.length) {
+          loadAndPlay(currentIndex + 1);
+        } else if (tracks[currentIndex]) {
+          updateStatus(`Beendet: ${tracks[currentIndex].title}`, true);
+        }
+      });
+
+      fileInput.addEventListener("change", (event) => {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+
+        const startIndex = tracks.length;
+
+        files.forEach((file) => {
+          tracks.push({
+            title: cleanTitle(file.name),
+            url: URL.createObjectURL(file)
+          });
+        });
+
+        // Direkt den ersten neu geladenen Track/Video starten
+        loadAndPlay(startIndex);
+        fileInput.value = "";
+      });
+
+      prevButton.addEventListener("click", () => {
+        if (!tracks.length) return;
+        const prevIndex = (currentIndex - 1 + tracks.length) % tracks.length;
+        loadAndPlay(prevIndex);
+      });
+
+      nextButton.addEventListener("click", () => {
+        if (!tracks.length) return;
+        const nextIndex = (currentIndex + 1) % tracks.length;
+        loadAndPlay(nextIndex);
+      });
+
+      updateStatus(emptyText, false);
+    }
+
+    createMediaController({
+      mediaElement: document.getElementById("audio-player"),
+      fileInput: document.getElementById("mp3-input"),
+      statusElement: document.getElementById("mp3-status"),
+      playlistElement: document.getElementById("mp3-playlist"),
+      prevButton: document.getElementById("mp3-prev"),
+      nextButton: document.getElementById("mp3-next"),
+      emptyText: "Nichts geladen"
+    });
+
+    createMediaController({
+      mediaElement: document.getElementById("video-player"),
+      fileInput: document.getElementById("mp4-input"),
+      statusElement: document.getElementById("mp4-status"),
+      playlistElement: document.getElementById("mp4-playlist"),
+      prevButton: document.getElementById("mp4-prev"),
+      nextButton: document.getElementById("mp4-next"),
+      emptyText: "Nichts geladen"
+    });
+  </script>
 </body>
 </html>
