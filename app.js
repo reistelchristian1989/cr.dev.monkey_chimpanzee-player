@@ -31,35 +31,37 @@ function closeImpressumModal() {
     if (modal) modal.style.display = 'none';
 }
 
-audioElement.addEventListener('play', () => {
-    if (!isAudioInitialized) {
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
+if (audioElement) {
+    audioElement.addEventListener('play', () => {
+        if (!isAudioInitialized) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            sourceNode = audioCtx.createMediaElementSource(audioElement);
+
+            // Filter erstellen für den Sound
+            bassFilter = audioCtx.createBiquadFilter();
+            bassFilter.type = 'lowshelf';
+            bassFilter.frequency.setValueAtTime(200, audioCtx.currentTime);
+
+            midFilter = audioCtx.createBiquadFilter();
+            midFilter.type = 'peaking';
+            midFilter.frequency.setValueAtTime(1500, audioCtx.currentTime);
+
+            highFilter = audioCtx.createBiquadFilter();
+            highFilter.type = 'highshelf';
+            highFilter.frequency.setValueAtTime(3000, audioCtx.currentTime);
+
+            // Verbindung herstellen: Quelle -> Bass -> Mitten -> Höhen -> Boxen
+            sourceNode.connect(bassFilter);
+            bassFilter.connect(midFilter);
+            midFilter.connect(highFilter);
+            highFilter.connect(audioCtx.destination);
+
+            isAudioInitialized = true;
         }
-        sourceNode = audioCtx.createMediaElementSource(audioElement);
-
-        // Filter erstellen für den Sound
-        bassFilter = audioCtx.createBiquadFilter();
-        bassFilter.type = 'lowshelf';
-        bassFilter.frequency.setValueAtTime(200, audioCtx.currentTime);
-
-        midFilter = audioCtx.createBiquadFilter();
-        midFilter.type = 'peaking';
-        midFilter.frequency.setValueAtTime(1500, audioCtx.currentTime);
-
-        highFilter = audioCtx.createBiquadFilter();
-        highFilter.type = 'highshelf';
-        highFilter.frequency.setValueAtTime(3000, audioCtx.currentTime);
-
-        // Verbindung herstellen: Quelle -> Bass -> Mitten -> Höhen -> Boxen
-        sourceNode.connect(bassFilter);
-        bassFilter.connect(midFilter);
-        midFilter.connect(highFilter);
-        highFilter.connect(audioCtx.destination);
-
-        isAudioInitialized = true;
-    }
-});
+    });
+}
 
 // Regler-Steuerung Verknüpfung
 const bassRange = document.getElementById('bassRange');
@@ -68,7 +70,7 @@ const highRange = document.getElementById('highRange');
 
 if (bassRange) {
     bassRange.addEventListener('input', (e) => {
-        if(bassFilter) bassFilter.gain.setValueAtTime(e.target.value, audioCtx.currentTime);
+        if (bassFilter) bassFilter.gain.setValueAtTime(e.target.value, audioCtx.currentTime);
     });
 }
 if (midRange) {
@@ -86,6 +88,7 @@ if (highRange) {
 function seekAudio(seconds) {
     if (audioElement) {
         audioElement.currentTime += seconds;
+        refreshAudioTicker();
     }
 }
 
@@ -98,9 +101,10 @@ function skipAudio(direction) {
 
 // --- SPUL- UND SKIP-FUNKTIONEN FÜR VIDEO ---
 function seekVideo(seconds) {
-    const videoElement = document.getElementById('myVideo');
-    if (videoElement) {
-        videoElement.currentTime += seconds;
+    const videoEl = document.getElementById('myVideo');
+    if (videoEl) {
+        videoEl.currentTime += seconds;
+        refreshVideoTicker();
     }
 }
 
@@ -116,10 +120,10 @@ function savePlaylist() {
     const input = document.getElementById('trackinput');
     if (!input) return;
     const playlistName = input.value.trim();
-    if(!playlistName) return;
+    if (!playlistName) return;
 
     let savedPlaylists = JSON.parse(localStorage.getItem('myPlaylists')) || [];
-    
+
     const newPlaylist = {
         name: playlistName,
         songs: loadedTracks.map(t => t.name)
@@ -169,7 +173,7 @@ function loadPlaylistManager() {
         nameSpan.innerText = `📂 ${name}`;
         nameSpan.style.cursor = 'pointer';
         nameSpan.style.color = '#00ffcc';
-        
+
         nameSpan.addEventListener('click', () => {
             if (loadedTracks.length > 0) {
                 playAudioTrack(0);
@@ -182,9 +186,8 @@ function loadPlaylistManager() {
         let deleteBtn = document.createElement('button');
         deleteBtn.innerHTML = '🗑️';
         deleteBtn.title = 'Diese Playlist löschen';
-        deleteBtn.style.padding = '2px 8px';
-        deleteBtn.style.marginLeft = '10px';
-        deleteBtn.style.borderRadius = '12px';
+        deleteBtn.style.padding = '4px 10px';
+        deleteBtn.style.borderRadius = '14px';
         deleteBtn.style.fontSize = '12px';
 
         deleteBtn.addEventListener('click', (e) => {
@@ -202,13 +205,13 @@ loadPlaylistManager();
 
 // --- CAST / BILDSCHIRM SPIEGEL SIMULATION ---
 function castVideo() {
-    const videoElement = document.getElementById('myVideo');
+    const videoEl = document.getElementById('myVideo');
     if (window.PresentationRequest) {
         alert("Suche nach verfügbaren Fernsehern (Chromecast / AirPlay via API)...");
     } else {
         alert("Starte native Medienübertragung auf verbundene Bildschirme.");
-        if(videoElement && videoElement.requestFullscreen) {
-            videoElement.requestFullscreen();
+        if (videoEl && videoEl.requestFullscreen) {
+            videoEl.requestFullscreen();
         }
     }
 }
@@ -240,29 +243,30 @@ function playVideoTrack(index) {
         videoElement.load();
         videoElement.play().catch(err => console.log("Video-Wiedergabe bereit."));
         renderVideoPlaylist();
+        refreshVideoTicker();
     }
 }
 
 function renderVideoPlaylist() {
     if (!videoPlaylistUI) return;
     videoPlaylistUI.innerHTML = '';
-    
+
     loadedVideos.forEach((video, index) => {
         let li = document.createElement('li');
         li.innerText = video.name;
         li.style.cursor = 'pointer';
-        
+
         if (index === currentVideoIndex && videoElement.src) {
             li.style.color = '#ff0000';
             li.style.fontWeight = 'bold';
         } else {
             li.style.color = '#00ffcc';
         }
-        
+
         li.addEventListener('click', () => {
             playVideoTrack(index);
         });
-        
+
         videoPlaylistUI.appendChild(li);
     });
 }
@@ -275,90 +279,216 @@ if (videoElement) {
     });
 }
 
-// --- MEHRERE MP3s AUS DEM SPEICHER LADEN & PLAYLIST ERSTELLEN ---
+// --- MEHRERE MEDIEN-DATEIEN AUS DEM SPEICHER LADEN & PLAYLIST ERSTELLEN ---
 const audioPicker = document.getElementById('audioFilePicker');
 const audioPlaylistUI = document.getElementById('audioPlaylistUI');
-let loadedTracks = []; 
+let loadedTracks = [];
 let currentAudioIndex = 0;
 
 if (audioPicker) {
     audioPicker.addEventListener('change', (event) => {
-        const files = event.target.files; 
-        
+        const files = event.target.files;
+
         for (let i = 0; i < files.length; i++) {
             loadedTracks.push(files[i]);
         }
-        
+
         renderAudioPlaylist();
     });
 }
 
 function playAudioTrack(index) {
-    if (index >= 0 && index < loadedTracks.length) {
+    if (index >= 0 && index < loadedTracks.length && audioElement) {
         currentAudioIndex = index;
         audioElement.src = URL.createObjectURL(loadedTracks[index]);
         audioElement.load();
         audioElement.play().catch(err => console.log("Wiedergabe bereit."));
         renderAudioPlaylist();
+        refreshAudioTicker();
     }
 }
 
 function renderAudioPlaylist() {
     if (!audioPlaylistUI) return;
-    audioPlaylistUI.innerHTML = ''; 
-    
+    audioPlaylistUI.innerHTML = '';
+
     loadedTracks.forEach((track, index) => {
         let li = document.createElement('li');
-        li.innerText = track.name; 
+        li.innerText = track.name;
         li.style.cursor = 'pointer';
-        
+
         if (index === currentAudioIndex && audioElement.src) {
             li.style.color = '#ff0000';
             li.style.fontWeight = 'bold';
         } else {
             li.style.color = '#00ffcc';
         }
-        
+
         li.addEventListener('click', () => {
             playAudioTrack(index);
         });
-        
+
         audioPlaylistUI.appendChild(li);
     });
 }
 
-audioElement.addEventListener('ended', () => {
-    if (isAudioAutoplay && currentAudioIndex + 1 < loadedTracks.length) {
-        playAudioTrack(currentAudioIndex + 1);
-    }
-});
-
+if (audioElement) {
+    audioElement.addEventListener('ended', () => {
+        if (isAudioAutoplay && currentAudioIndex + 1 < loadedTracks.length) {
+            playAudioTrack(currentAudioIndex + 1);
+        }
+    });
+}
 
 // ==========================================
-// --- NEU: HLS STREAM & PLAYLIST LOGIK ---
+// --- STREAM, SENDERLISTE & HEVC-CHECK ---
 // ==========================================
 const hlsUrlInput = document.getElementById('hlsUrlInput');
 const playHlsUrlBtn = document.getElementById('playHlsUrlBtn');
 const hlsFilePicker = document.getElementById('hlsFilePicker');
 const hlsFileName = document.getElementById('hlsFileName');
+const parseTextListBtn = document.getElementById('parseTextListBtn');
+const streamListTextarea = document.getElementById('streamListTextarea');
+const streamStatusMsg = document.getElementById('streamStatusMsg');
+const channelListUI = document.getElementById('channelListUI');
 const hlsVideo = document.getElementById('hlsVideo');
 
-function playHlsStream(url) {
-    if (!hlsVideo) return;
-    if (Hls.isSupported()) {
-        const hls = new Hls();
+let activeHlsInstance = null;
+let parsedChannels = [];
+let activeChannelIndex = -1;
+let currentStreamLabel = 'KEIN STREAM AKTIV';
+
+function setStreamStatus(text, isError = false) {
+    if (!streamStatusMsg) return;
+    streamStatusMsg.textContent = text;
+    streamStatusMsg.style.color = isError ? '#ff5555' : '#00ffcc';
+}
+
+function supportsHevcInBrowser() {
+    if (!hlsVideo || typeof hlsVideo.canPlayType !== 'function') return false;
+    const tests = [
+        'video/mp4; codecs="hev1.1.6.L93.B0"',
+        'video/mp4; codecs="hvc1.1.6.L93.B0"',
+        'video/mp4; codecs="hevc"'
+    ];
+    return tests.some(mime => hlsVideo.canPlayType(mime) !== '');
+}
+
+function resetStreamPlayer() {
+    if (activeHlsInstance) {
+        activeHlsInstance.destroy();
+        activeHlsInstance = null;
+    }
+    if (hlsVideo) {
+        hlsVideo.pause();
+        hlsVideo.removeAttribute('src');
+        hlsVideo.load();
+    }
+    currentStreamLabel = 'KEIN STREAM AKTIV';
+    refreshStreamTicker();
+}
+
+function playStreamUrl(url, title = '') {
+    if (!hlsVideo || !url) return;
+    resetStreamPlayer();
+    currentStreamLabel = title || url;
+    refreshStreamTicker();
+
+    const lower = url.toLowerCase();
+    const isHls = lower.includes('.m3u8') || lower.includes('m3u8');
+    const mentionsHevc = lower.includes('hevc') || lower.includes('h265') || lower.includes('h.265') || title.toLowerCase().includes('hevc');
+
+    if (mentionsHevc && !supportsHevcInBrowser()) {
+        setStreamStatus('⚠️ Hinweis: HEVC/H.265 wird von diesem Browser-Codec eventuell nicht nativ dekodiert – versuche trotzdem zu starten...', true);
+    } else {
+        setStreamStatus(`▶️ Lade Stream: ${currentStreamLabel}`);
+    }
+
+    if (isHls && typeof Hls !== 'undefined' && Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true });
+        activeHlsInstance = hls;
         hls.loadSource(url);
         hls.attachMedia(hlsVideo);
-        hls.on(Hls.Events.MANIFEST_PARSED, function() {
-            hlsVideo.play();
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            hlsVideo.play().catch(() => {});
+            setStreamStatus(`📡 HLS-Stream aktiv: ${currentStreamLabel}`);
+            refreshStreamTicker();
         });
-    } else if (hlsVideo.canPlayType('application/vnd.apple.mpegurl')) {
-        hlsVideo.src = url;
-        hlsVideo.addEventListener('loadedmetadata', function() {
-            hlsVideo.play();
+
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data && data.fatal) {
+                setStreamStatus(`❌ Stream-Fehler (${data.details || 'Netzwerk/CORS/Token'}): ${url}`, true);
+                refreshStreamTicker();
+            }
         });
     } else {
-        alert('HLS wird von diesem Browser nicht unterstützt.');
+        hlsVideo.src = url;
+        hlsVideo.load();
+        hlsVideo.play().then(() => {
+            setStreamStatus(`🎬 Stream aktiv: ${currentStreamLabel}`);
+            refreshStreamTicker();
+        }).catch(() => {
+            setStreamStatus(`⚠️ Stream konnte nicht direkt abgespielt werden (Format/Codec oder Server/CORS prüfen): ${url}`, true);
+            refreshStreamTicker();
+        });
+    }
+}
+
+function parseM3uContent(content) {
+    const lines = content.split(/\r?\n/);
+    const channels = [];
+    let pendingName = '';
+
+    for (let rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        if (line.startsWith('#EXTINF:')) {
+            const commaIdx = line.indexOf(',');
+            pendingName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : line.replace('#EXTINF:', '').trim();
+        } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+            channels.push({
+                name: pendingName || `Sender ${channels.length + 1}`,
+                url: line
+            });
+            pendingName = '';
+        }
+    }
+    return channels;
+}
+
+function renderChannelList() {
+    if (!channelListUI) return;
+    channelListUI.innerHTML = '';
+
+    parsedChannels.forEach((ch, idx) => {
+        const li = document.createElement('li');
+        li.style.cursor = 'pointer';
+        li.style.color = idx === activeChannelIndex ? '#ff4444' : '#00ffcc';
+        li.style.fontWeight = idx === activeChannelIndex ? 'bold' : 'normal';
+        li.innerHTML = `📺 <strong>${ch.name}</strong> <span style="opacity:0.75; font-size:12px;">(${ch.url})</span>`;
+
+        li.addEventListener('click', () => {
+            activeChannelIndex = idx;
+            if (hlsUrlInput) hlsUrlInput.value = ch.url;
+            renderChannelList();
+            playStreamUrl(ch.url, ch.name);
+        });
+
+        channelListUI.appendChild(li);
+    });
+}
+
+function loadChannelListFromText(text, sourceLabel = 'Liste') {
+    parsedChannels = parseM3uContent(text);
+    activeChannelIndex = -1;
+    renderChannelList();
+
+    if (parsedChannels.length > 0) {
+        setStreamStatus(`✅ ${parsedChannels.length} Sender aus "${sourceLabel}" geladen. Klicke einen Sender an.`);
+    } else {
+        setStreamStatus(`⚠️ Keine gültigen http(s)-Senderlinks in "${sourceLabel}" gefunden.`, true);
     }
 }
 
@@ -366,9 +496,11 @@ if (playHlsUrlBtn) {
     playHlsUrlBtn.addEventListener('click', () => {
         const url = hlsUrlInput ? hlsUrlInput.value.trim() : '';
         if (url) {
-            playHlsStream(url);
+            activeChannelIndex = -1;
+            renderChannelList();
+            playStreamUrl(url);
         } else {
-            alert('Bitte gib einen gültigen HLS-Link ein.');
+            setStreamStatus('Bitte gib zuerst eine Stream-URL ein.', true);
         }
     });
 }
@@ -376,27 +508,102 @@ if (playHlsUrlBtn) {
 if (hlsFilePicker) {
     hlsFilePicker.addEventListener('change', (event) => {
         const file = event.target.files[0];
-        if (file) {
-            if (hlsFileName) hlsFileName.textContent = file.name;
+        if (!file) return;
+        if (hlsFileName) hlsFileName.textContent = file.name;
+        if (streamListTextarea) {
             const reader = new FileReader();
-            reader.onload = function(e) {
-                const content = e.target.result;
-                const lines = content.split('\n');
-                let streamUrl = '';
-                for (let line of lines) {
-                    line = line.trim();
-                    if (line && !line.startsWith('#')) {
-                        streamUrl = line;
-                        break;
-                    }
-                }
-                if (streamUrl) {
-                    playHlsStream(streamUrl);
-                } else {
-                    alert('Keine gültige Stream-URL in der ausgewählten .m3u8-Datei gefunden.');
-                }
+            reader.onload = (e) => {
+                const content = String(e.target.result || '');
+                streamListTextarea.value = content;
+                loadChannelListFromText(content, file.name);
             };
             reader.readAsText(file);
         }
+    });
+}
+
+if (parseTextListBtn) {
+    parseTextListBtn.addEventListener('click', () => {
+        const text = streamListTextarea ? streamListTextarea.value : '';
+        loadChannelListFromText(text, 'Textfeld');
+    });
+}
+
+// ==========================================
+// --- TICKER-ANZEIGE (TITEL, SENDER & ZEIT) ---
+// ==========================================
+const videoTickerText = document.getElementById('videoTickerText');
+const streamTickerText = document.getElementById('streamTickerText');
+const audioTickerText = document.getElementById('audioTickerText');
+
+let lastTickerPayload = {
+    video: '',
+    stream: '',
+    audio: ''
+};
+
+function formatTimecode(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const total = Math.floor(sec);
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const remSec = total % 60;
+    const mm = String(mins).padStart(2, '0');
+    const ss = String(remSec).padStart(2, '0');
+    if (hrs > 0) {
+        return `${String(hrs).padStart(2, '0')}:${mm}:${ss}`;
+    }
+    return `${mm}:${ss}`;
+}
+
+function updateTickerElement(el, key, payload) {
+    if (!el || !payload || lastTickerPayload[key] === payload) return;
+    lastTickerPayload[key] = payload;
+    el.textContent = payload;
+}
+
+function refreshVideoTicker() {
+    if (!videoElement) return;
+    const track = loadedVideos[currentVideoIndex];
+    const title = track ? track.name : (videoElement.currentSrc ? decodeURIComponent(videoElement.currentSrc.split('/').pop() || 'Video') : 'KEIN VIDEO GELADEN');
+    const cur = formatTimecode(videoElement.currentTime);
+    const dur = Number.isFinite(videoElement.duration) && videoElement.duration > 0 ? ` / ${formatTimecode(videoElement.duration)}` : '';
+    const state = !videoElement.currentSrc ? 'BEREIT' : (videoElement.paused ? 'PAUSE' : 'LIVE');
+    updateTickerElement(videoTickerText, 'video', `🎬 [${state}] TITEL: ${title} // ZEIT: ${cur}${dur}`);
+}
+
+function refreshStreamTicker() {
+    if (!hlsVideo) return;
+    const cur = formatTimecode(hlsVideo.currentTime);
+    const dur = Number.isFinite(hlsVideo.duration) && hlsVideo.duration > 0 ? ` / ${formatTimecode(hlsVideo.duration)}` : ' // LIVE';
+    const state = !hlsVideo.currentSrc ? 'BEREIT' : (hlsVideo.paused ? 'PAUSE' : 'ON AIR');
+    updateTickerElement(streamTickerText, 'stream', `📡 [${state}] SENDER/STREAM: ${currentStreamLabel} // ZEIT: ${cur}${dur}`);
+}
+
+function refreshAudioTicker() {
+    if (!audioElement) return;
+    const track = loadedTracks[currentAudioIndex];
+    const title = track ? track.name : 'KEIN TRACK GELADEN';
+    const cur = formatTimecode(audioElement.currentTime);
+    const dur = Number.isFinite(audioElement.duration) && audioElement.duration > 0 ? ` / ${formatTimecode(audioElement.duration)}` : '';
+    const state = !audioElement.currentSrc ? 'BEREIT' : (audioElement.paused ? 'PAUSE' : 'PLAY');
+    updateTickerElement(audioTickerText, 'audio', `🎵 [${state}] TITEL: ${title} // ZEIT: ${cur}${dur}`);
+}
+
+if (videoElement) {
+    ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => {
+        videoElement.addEventListener(ev, refreshVideoTicker);
+    });
+}
+
+if (hlsVideo) {
+    ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => {
+        hlsVideo.addEventListener(ev, refreshStreamTicker);
+    });
+}
+
+if (audioElement) {
+    ['play', 'pause', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => {
+        audioElement.addEventListener(ev, refreshAudioTicker);
     });
 }
