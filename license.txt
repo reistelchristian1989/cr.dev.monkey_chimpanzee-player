@@ -1,0 +1,55 @@
+#cr.dev.monkey by Christian Reistel (Chrizz666)
+================================================================================
+PROJEKT: cr.dev.monkey's Chimpanzee-Player (Bundle / Video / IPTV / Music)
+VERSION: 1.0.0.0
+ENTWICKLER: Christian Reistel (cr.dev.monkey / Chrizz666)
+ANSCHRIFT: Bornmoor 30, 22525 Hamburg, Deutschland
+KONTAKT: reistelchristian1989@gmail.com | cr-dev-monkey@gmail.com
+TELEFON: +49 175 4253041
+GITHUB: https://github.com/reistelchristian1989
+================================================================================
+
+1. URHEBERRECHT & HANDARBEIT (GEISTIGES EIGENTUM)
+Alle Bestandteile dieser Software – einschließlich Quellcode, Design, Layout,
+Icons, Grafiken sowie der experimentell mit dem iPhone fotografierten und
+eigenhändig bearbeiteten Hintergrundbilder (Assets) – sind geistiges Eigentum
+von Christian Reistel (cr.dev.monkey).
+
+2. KOSTENLOSE NUTZUNG & OPEN-SOURCE-CHARAKTER
+Der kostenlose Bezug (Download über die offiziellen GitHub-Repositories von
+reistelchristian1989) sowie die private und nicht-kommerzielle Nutzung dieser
+Software sind ausdrücklich erlaubt und erwünscht. Neue Updates und Weiter-
+entwicklungen werden ausschließlich vom Entwickler kostenlos über GitHub
+bereitgestellt.
+
+3. STRIKTES VERBOT VON VERVIELFÄLTIGUNG, WEITERVERKAUF & KOMMERZIELLER NUTZUNG
+Jegliche unautorisierte Vervielfältigung, Spiegelung (Copy/Re-Upload auf
+Drittplattformen) sowie jeder Weiterverkauf, Vertrieb oder jede kommerzielle
+Verwertung dieser Software oder einzelner Bestandteile (Code, Icons, Assets,
+Ideen und Umsetzung) – in welcher Form auch immer – ist vollständig untersagt.
+Niemand darf mit dem geistigen Eigentum und der Arbeit des Entwicklers Geld
+verdienen. Bei Zuwiderhandlung oder bekannt werdendem Weiterverkauf behält
+sich der Entwickler ausdrücklich rechtliche Schritte vor.
+
+4. PROJEKTSTATUS & ENTWICKLUNGSHINTERGRUND
+"cr.dev.monkey" ist ein unabhängiges Software- und Entwicklungsprojekt von
+Christian Reistel (angehender Fachinformatiker für Systemintegration), das
+parallel zur Umschulung/Ausbildung entsteht und kontinuierlich um neue Ideen,
+Tools und Experimente wächst. Eine offizielle Gewerbeanmeldung unter dem
+Namen "cr.dev.monkey" befindet sich in Vorbereitung.
+
+5. UNTERSTÜTZUNG & KAFFEEKASSE (FREIWILLIGE SPENDEN)
+Die Software ist und bleibt kostenlos. Wer die Arbeit wertschätzen und die
+laufenden Selbstkosten (z. B. Domain- und Hostingkosten von ca. 30 €/Jahr)
+unterstützen möchte, kann dies freiwillig über die im GitHub-Repository
+hinterlegten Unterstützungslinks (Buy Me a Coffee / Ko-fi / PayPal) tun.
+
+6. AUFTRAGSARBEITEN & MASSGESCHNEIDERTE SOFTWARE
+Auf Wunsch entwickelt cr.dev.monkey individuelle Programme, Apps, Web-Tools
+und Websites nach Maß zu fairen, angemessenen Konditionen. Anfragen bitte
+direkt per E-Mail an: cr-dev-monkey@gmail.com
+
+7. HAFTUNGSAUSSCHLUSS (DISCLAIMER)
+Die Nutzung der Software erfolgt auf eigene Verantwortung. Es wird keine
+Haftung für Schäden, Datenverlust oder Drittanbieter-Streams (z. B. eigene
+M3U-Listen im IPTV-Player) übernommen.
